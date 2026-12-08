@@ -11,13 +11,14 @@
 
 using namespace std;
 
+template <typename T>
 class DynamicArray {
 private:
-    int* data;
+    T* data;
     int size;
 
-    void checkValue(const int& value) const {
-        if constexpr (is_integral_v<int>) {
+    void checkValue(const T& value) const {
+        if constexpr (is_integral_v<T>) {
             long double num = value;
 
             if (num < -100 || num > 100) {
@@ -36,7 +37,7 @@ public:
         }
 
         size = n;
-        data = new int[size]{};
+        data = new T[size]{};
     }
 
     ~DynamicArray() {
@@ -50,7 +51,7 @@ public:
         cout << endl;
     }
 
-    void set(int index, const int& value) {
+    void set(int index, const T& value) {
         if (index < 0 || index >= size) {
             throw out_of_range("Index out of range");
         }
@@ -59,7 +60,7 @@ public:
         data[index] = value;
     }
 
-    int get(int index) const {
+    T get(int index) const {
         if (index < 0 || index >= size) {
             throw out_of_range("Index out of range");
         }
@@ -73,17 +74,17 @@ public:
 
     DynamicArray(const DynamicArray& other) {
         size = other.size;
-        data = new int[size];
+        data = new T[size];
 
         for (int i = 0; i < size; i++) {
             data[i] = other.data[i];
         }
     }
 
-    void pushBack(const int& value) {
+    void pushBack(const T& value) {
         checkValue(value);
 
-        int* newData = new int[size + 1];
+        T* newData = new T[size + 1];
 
         for (int i = 0; i < size; i++) {
             newData[i] = data[i];
@@ -100,9 +101,42 @@ public:
 
 
 
+    double distance(const DynamicArray& other) const {
+        if constexpr (!is_arithmetic_v<T>) {
+            throw bad_typeid();
+        }
+        else {
+            if (size != other.size) {
+                throw invalid_argument(
+                    "Arrays must have equal sizes"
+                );
+            }
+
+            long double sum = 0;
+
+            for (int i = 0; i < size; i++) {
+                long double difference =
+                    static_cast<long double>(data[i]) -
+                    static_cast<long double>(other.data[i]);
+
+                sum += difference * difference;
+            }
+
+            return sqrt(sum);
+        }
+    }
+
+    friend ostream& operator<<(ostream& out, const DynamicArray& arr) {
+        for (int i = 0; i < arr.size; i++) {
+            out << arr.data[i] << " ";
+        }
+
+        return out;
+    }
+
     void add(const DynamicArray& other) {
         for (int i = 0; i < size && i < other.size; i++) {
-            int result = data[i] + other.data[i];
+            T result = data[i] + other.data[i];
             checkValue(result);
             data[i] = result;
         }
@@ -110,7 +144,7 @@ public:
 
     void subtract(const DynamicArray& other) {
         for (int i = 0; i < size && i < other.size; i++) {
-            int result = data[i] - other.data[i];
+            T result = data[i] - other.data[i];
             checkValue(result);
             data[i] = result;
         }
