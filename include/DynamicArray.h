@@ -2,6 +2,10 @@
 #define DYNAMICARRAY_H
 
 #include <iostream>
+#include <stdexcept>
+#include <type_traits>
+#include <cmath>
+#include <typeinfo>
 
 using namespace std;
 
@@ -10,21 +14,25 @@ private:
     int* data;
     int size;
 
-    bool checkValue(const int& value) const {
-        if (value < -100 || value > 100) {
-            cerr << "Значение должно быть от -100 до 100" << endl;
-            return false;
+    void checkValue(const int& value) const {
+        if constexpr (is_integral_v<int>) {
+            long double num = value;
+
+            if (num < -100 || num > 100) {
+                throw invalid_argument(
+                    "Value must be from -100 to 100"
+                );
+            }
         }
-        return true;
     }
 
 public:
 
     DynamicArray(int n) {
         if (n < 0) {
-            cerr << "Размер массива не может быть отрицательным" << endl;
-            n = 0;
+            throw invalid_argument("Negative array size");
         }
+
         size = n;
         data = new int[size]{};
     }
@@ -42,18 +50,18 @@ public:
 
     void set(int index, const int& value) {
         if (index < 0 || index >= size) {
-            cerr << "Индекс вне границ массива" << endl;
-            return;
+            throw out_of_range("Index out of range");
         }
-        if (!checkValue(value)) return;
+
+        checkValue(value);
         data[index] = value;
     }
 
     int get(int index) const {
         if (index < 0 || index >= size) {
-            cerr << "Индекс вне границ массива" << endl;
-            return 0;
+            throw out_of_range("Index out of range");
         }
+
         return data[index];
     }
 
@@ -71,10 +79,16 @@ public:
     }
 
     void pushBack(const int& value) {
-        if (!checkValue(value)) return;
+        checkValue(value);
+
         int* newData = new int[size + 1];
-        for (int i = 0; i < size; i++) newData[i] = data[i];
+
+        for (int i = 0; i < size; i++) {
+            newData[i] = data[i];
+        }
+
         newData[size] = value;
+
         delete[] data;
         data = newData;
         size++;
@@ -87,7 +101,8 @@ public:
     void add(const DynamicArray& other) {
         for (int i = 0; i < size && i < other.size; i++) {
             int result = data[i] + other.data[i];
-            if (checkValue(result)) data[i] = result;
+            checkValue(result);
+            data[i] = result;
         }
     }
 

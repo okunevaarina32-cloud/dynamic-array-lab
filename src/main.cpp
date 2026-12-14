@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdexcept>
 #include "../include/DynamicArray.h"
 
 using namespace std;
@@ -10,10 +11,8 @@ int main() {
     numbers.set(1, 20);
     numbers.set(2, 30);
 
-    cout << "Исходный массив: ";
+    cout << "Массив: ";
     numbers.print();
-    cout << "Элемент с индексом 1: " << numbers.get(1) << endl;
-    cout << "Размер массива: " << numbers.getSize() << endl;
 
     DynamicArray copied(numbers);
     cout << "Копия массива: ";
@@ -26,7 +25,6 @@ int main() {
     DynamicArray other(2);
     other.set(0, 1);
     other.set(1, 2);
-
     DynamicArray sum(numbers);
     sum.add(other);
     DynamicArray difference(numbers);
@@ -37,8 +35,23 @@ int main() {
     cout << "Разность массивов: ";
     difference.print();
 
-    numbers.get(10);
-    numbers.set(0, 200);
+    try {
+        numbers.get(10);
+    } catch (const out_of_range& error) {
+        cout << "Ошибка индекса: " << error.what() << endl;
+    }
+
+    try {
+        numbers.set(0, 200);
+    } catch (const invalid_argument& error) {
+        cout << "Ошибка значения: " << error.what() << endl;
+    }
+
+    try {
+        DynamicArray invalidSize(-1);
+    } catch (const invalid_argument& error) {
+        cout << "Ошибка размера: " << error.what() << endl;
+    }
 
     return 0;
 }
