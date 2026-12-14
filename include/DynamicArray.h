@@ -132,6 +132,181 @@ public:
         return out;
     }
 
+    class Reference {
+    private:
+        DynamicArray* array;
+        int index;
+
+    public:
+        Reference(DynamicArray* arr, int i)
+            : array(arr), index(i) {}
+
+        operator T() const {
+            return array->data[index];
+        }
+
+        Reference& operator=(const T& value) {
+            array->set(index, value);
+            return *this;
+        }
+
+        Reference& operator=(const Reference& other) {
+            return *this = static_cast<T>(other);
+        }
+
+        void updateIndex(int i) {
+            index = i;
+        }
+    };
+
+    Reference operator[](int index) {
+        if (index < 0 || index >= size) {
+            throw out_of_range("Index out of range");
+        }
+
+        return Reference(this, index);
+    }
+
+    const T& operator[](int index) const {
+        if (index < 0 || index >= size) {
+            throw out_of_range("Index out of range");
+        }
+
+        return data[index];
+    }
+
+    bool operator==(const DynamicArray& other) const {
+        if (size != other.size) {
+            return false;
+        }
+
+        for (int i = 0; i < size; i++) {
+            if (!(data[i] == other.data[i])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool operator!=(const DynamicArray& other) const {
+        return !(*this == other);
+    }
+
+    DynamicArray& operator+=(const DynamicArray& other) {
+        for (int i = 0; i < size; i++) {
+            T value = data[i];
+
+            if (i < other.size) {
+                value += other.data[i];
+            }
+
+            checkValue(value);
+            data[i] = value;
+        }
+
+        return *this;
+    }
+
+    DynamicArray& operator-=(const DynamicArray& other) {
+        for (int i = 0; i < size; i++) {
+            T value = data[i];
+
+            if (i < other.size) {
+                value -= other.data[i];
+            }
+
+            checkValue(value);
+            data[i] = value;
+        }
+
+        return *this;
+    }
+
+    DynamicArray& operator+=(const T& value) {
+        for (int i = 0; i < size; i++) {
+            T result = data[i] + value;
+            checkValue(result);
+            data[i] = result;
+        }
+
+        return *this;
+    }
+
+    DynamicArray& operator-=(const T& value) {
+        for (int i = 0; i < size; i++) {
+            T result = data[i] - value;
+            checkValue(result);
+            data[i] = result;
+        }
+
+        return *this;
+    }
+
+    class iterator {
+    private:
+        DynamicArray* array;
+        int index;
+        Reference current;
+
+    public:
+        iterator(DynamicArray* arr, int i)
+            : array(arr), index(i), current(arr, i) {}
+
+        Reference& operator*() {
+            return current;
+        }
+
+        iterator& operator++() {
+            index++;
+            current.updateIndex(index);
+            return *this;
+        }
+
+        bool operator!=(const iterator& other) const {
+            return index != other.index || array != other.array;
+        }
+    };
+
+    class const_iterator {
+    private:
+        const DynamicArray* array;
+        int index;
+
+    public:
+        const_iterator(const DynamicArray* arr, int i)
+            : array(arr), index(i) {}
+
+        const T& operator*() const {
+            return array->data[index];
+        }
+
+        const_iterator& operator++() {
+            index++;
+            return *this;
+        }
+
+        bool operator!=(const const_iterator& other) const {
+            return index != other.index || array != other.array;
+        }
+    };
+
+    iterator begin() {
+        return iterator(this, 0);
+    }
+
+    iterator end() {
+        return iterator(this, size);
+    }
+
+    const_iterator begin() const {
+        return const_iterator(this, 0);
+    }
+
+    const_iterator end() const {
+        return const_iterator(this, size);
+    }
+
     void add(const DynamicArray& other) {
         for (int i = 0; i < size && i < other.size; i++) {
             T result = data[i] + other.data[i];
