@@ -3,8 +3,10 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <new>
 #include <type_traits>
 #include <cmath>
+#include <utility>
 #include <typeinfo>
 
 using namespace std;
@@ -95,9 +97,33 @@ public:
         size++;
     }
 
+    DynamicArray operator+(const DynamicArray& other) const {
+        DynamicArray result(size);
 
+        for (int i = 0; i < size; i++) {
+            result.data[i] = data[i];
 
+            if (i < other.size) {
+                result.data[i] += other.data[i];
+            }
+        }
 
+        return result;
+    }
+
+    DynamicArray operator-(const DynamicArray& other) const {
+        DynamicArray result(size);
+
+        for (int i = 0; i < size; i++) {
+            result.data[i] = data[i];
+
+            if (i < other.size) {
+                result.data[i] -= other.data[i];
+            }
+        }
+
+        return result;
+    }
 
     double distance(const DynamicArray& other) const {
         if constexpr (!is_arithmetic_v<T>) {
@@ -307,22 +333,45 @@ public:
         return const_iterator(this, size);
     }
 
-    void add(const DynamicArray& other) {
-        for (int i = 0; i < size && i < other.size; i++) {
-            T result = data[i] + other.data[i];
-            checkValue(result);
-            data[i] = result;
-        }
+    void swap(DynamicArray& other) noexcept {
+        std::swap(data, other.data);
+        std::swap(size, other.size);
     }
 
-    void sub(const DynamicArray& other) {
-        for (int i = 0; i < size && i < other.size; i++) {
-            T result = data[i] - other.data[i];
-            checkValue(result);
-            data[i] = result;
+    DynamicArray& operator=(const DynamicArray& other) {
+        if (this == &other) {
+            return *this;
         }
+
+        DynamicArray temp(other);
+        swap(temp);
+
+        return *this;
     }
 
+    DynamicArray(DynamicArray&& other) noexcept {
+        data = other.data;
+        size = other.size;
+
+        other.data = nullptr;
+        other.size = 0;
+    }
+
+    DynamicArray& operator=(DynamicArray&& other) noexcept {
+        if (this == &other) {
+            return *this;
+        }
+
+        delete[] data;
+
+        data = other.data;
+        size = other.size;
+
+        other.data = nullptr;
+        other.size = 0;
+
+        return *this;
+    }
 };
 
 #endif
